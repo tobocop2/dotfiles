@@ -94,8 +94,10 @@ plugins=(
     adb
     npm
     aws
-    nvm
 )
+
+# Extra completions; oh-my-zsh runs compinit, so add them before it loads
+fpath+=~/.zfunc
 
 source $ZSH/oh-my-zsh.sh
 
@@ -290,8 +292,14 @@ alias vlc='/Applications/VLC.app/Contents/MacOS/VLC'
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 export WEECHAT_HOME=~/.weechat
 
+# nvm: put the default node on PATH without loading nvm.sh (it costs ~0.7s);
+# nvm.sh loads the first time nvm itself is called
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+if [[ -r $NVM_DIR/alias/default && -d $NVM_DIR/versions/node/$(<$NVM_DIR/alias/default)/bin ]]; then
+  path=("$NVM_DIR/versions/node/$(<$NVM_DIR/alias/default)/bin" $path)
+fi
+nvm() { unfunction nvm; source "$NVM_DIR/nvm.sh"; nvm "$@" }
+
 export GOPATH=$HOME/go
 export PATH=$PATH:$GOPATH/bin
 export PATH="/opt/homebrew/opt/openssl@3/bin:$PATH"
@@ -299,7 +307,7 @@ export PATH="/opt/homebrew/opt/openssl@3/bin:$PATH"
 
 export PYENV_ROOT="$HOME/.pyenv"
 command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
+eval "$(pyenv init - --no-rehash)"
 
 export EDITOR=nvim
 alias vim='nvim'
@@ -318,8 +326,6 @@ export PATH="/opt/homebrew/opt/postgresql@16/bin:$HOME/.local/bin:$PATH"
 
 alias claude-mem='bun "/Users/tobias/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs"'
 
-fpath+=~/.zfunc; autoload -Uz compinit; compinit
-
 
   killdocker() {
     pkill -9 -f "Docker Desktop" 2>/dev/null
@@ -336,3 +342,5 @@ eval "$(direnv hook zsh)"
 # lilbee IRC service helpers (private host lives in ~/.zshenv.local, NOT committed)
 [[ -f ~/.zshenv.local ]] && source ~/.zshenv.local
 source ~/projects/dotfiles/irc/lilbee.zsh
+
+eval "$(~/.local/bin/mise activate zsh --shims)"
