@@ -121,6 +121,13 @@ return {
         vim.lsp.config(name, server)
         vim.lsp.enable(name)
       end
+
+      -- 6502 assembly. Mason builds this one with cargo, so install the ready-made
+      -- program from https://github.com/bergercookie/asm-lsp/releases into ~/.local/bin.
+      if vim.fn.executable('asm-lsp') == 1 then
+        vim.lsp.config('asm_lsp', { filetypes = { 'ca65' }, root_markers = { '.asm-lsp.toml' } })
+        vim.lsp.enable('asm_lsp')
+      end
     end,
   },
 
@@ -146,7 +153,10 @@ return {
       completion = {
         documentation = { auto_show = false, auto_show_delay_ms = 500 },
       },
-      sources = { default = { 'lsp', 'path', 'snippets' } },
+      sources = {
+        default = { 'lsp', 'path', 'snippets' },
+        per_filetype = { ca65 = { 'lsp', 'path', 'snippets', 'buffer' } },
+      },
       snippets = { preset = 'luasnip' },
       fuzzy = { implementation = 'lua' },
       signature = { enabled = true },
